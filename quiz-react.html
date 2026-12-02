@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz React, NestJS e TypeScript</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6fa;--card:#fff;--tx:#1b1f2a;--mut:#667;--pri:#4f46e5;--ok:#15803d;--bad:#b91c1c;--bd:#d9dce6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14161d;--card:#1e212b;--tx:#eceef5;--mut:#9aa0b4;--pri:#818cf8;--ok:#4ade80;--bad:#f87171;--bd:#343849}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+#root{max-width:680px;margin:0 auto;padding:20px 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px}
+h1{font-size:1.5rem;margin:0 0 8px}
+.mut{color:var(--mut);font-size:.9rem}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin:10px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri)}
+.tag{display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.sel{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.btn{margin-top:14px;padding:11px 22px;border:0;border-radius:10px;background:var(--pri);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.big{font-size:2.6rem;font-weight:700;margin:6px 0}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.rev{padding:8px 0;border-top:1px solid var(--bd);font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const h = React.createElement, { useState } = React;
+const MIN = 12; // nota mínima: 12 de 20 (60%)
+
+// [área, pergunta, [5 alternativas], índice da correta]
+const Q = [
+["TypeScript","Qual é a extensão padrão de um arquivo TypeScript sem JSX?",[".tsx",".ts",".tss",".typ",".js.ts"],1],
+["TypeScript","Qual tipo desativa a checagem de tipos para uma variável?",["string","never","any","void","tuple"],2],
+["TypeScript","Qual palavra-chave descreve a estrutura (forma) de um objeto?",["enum","interface","namespace","declare","abstract"],1],
+["TypeScript","Como se declara um array de números em TypeScript?",["array(number)","[number]()","list<number>","number[]","Number.array"],3],
+["TypeScript","O que significa let x: string | number?",["x guarda string e number ao mesmo tempo","x só pode ser string","x pode ser string ou number","x é uma função","x é do tipo never"],2],
+["TypeScript","Qual sintaxe representa um tipo genérico?",["Array<T>","Array(T)","Array[T]","Array{T}","Array/T"],0],
+["NestJS","Qual plataforma é a base de execução do NestJS?",["Python","Java","PHP","Node.js","Ruby"],3],
+["NestJS","Qual decorator define uma classe como controlador?",["@Injectable()","@Controller()","@Module()","@Get()","@Body()"],1],
+["NestJS","Qual decorator mapeia uma rota HTTP GET em um método?",["@Post()","@Route()","@Fetch()","@Read()","@Get()"],4],
+["NestJS","Para que serve o decorator @Injectable()?",["Criar uma rota","Definir um banco de dados","Marcar uma classe como provider para injeção de dependência","Importar CSS","Criar um componente visual"],2],
+["NestJS","Qual comando da CLI cria um novo projeto NestJS?",["nest new nome","nest start nome","npm react nome","nest make app","create-nest nome"],0],
+["NestJS","Qual elemento agrupa controllers e providers relacionados?",["Module","Pipe","Guard","Hook","Props"],0],
+["NestJS","Qual framework HTTP o NestJS usa por padrão?",["Django","Spring","Express","Laravel","Flask"],2],
+["React","Qual hook cria uma variável de estado em um componente?",["useEffect","useRef","useMemo","useContext","useState"],4],
+["React","Para que serve o hook useEffect?",["Executar efeitos colaterais, como buscar dados","Criar estilos CSS","Declarar tipos","Criar rotas no servidor","Compilar o código"],0],
+["React","O que é JSX?",["Um banco de dados","Uma extensão de sintaxe que mistura marcação parecida com HTML ao JavaScript","Um servidor web","Um gerenciador de pacotes","Uma linguagem de estilos"],1],
+["React","O que são props em React?",["Variáveis globais do navegador","Funções do servidor","Arquivos de configuração","Dados passados de um componente pai para um filho","Tipos do TypeScript"],3],
+["React","Para que serve a propriedade key ao renderizar listas?",["Criptografar os dados","Definir a cor do item","Identificar cada elemento de forma única","Ordenar a lista alfabeticamente","Evitar o uso de props"],2],
+["React","O que o useState retorna?",["Apenas o valor","Um array com o valor atual e uma função para atualizá-lo","Uma Promise","Um objeto HTML","Um número"],1],
+["React","Qual é a convenção para o nome de um componente React?",["Começar com letra minúscula","Começar com número","Começar com _","Ter só 3 letras","Começar com letra maiúscula"],4]
+];
+const L = "ABCDE";
+
+function App(){
+  const [i,setI] = useState(-1);          // -1 = início, Q.length = resultado
+  const [ans,setAns] = useState([]);      // respostas escolhidas
+  const [sel,setSel] = useState(null);
+  const [done,setDone] = useState(false); // já confirmou a questão atual
+
+  const score = ans.filter((a,k)=>a===Q[k][3]).length;
+  const reset = ()=>{setI(-1);setAns([]);setSel(null);setDone(false);};
+
+  if(i===-1) return h("div",{className:"card"},
+    h("h1",null,"Quiz: TypeScript, NestJS e React"),
+    h("p",null,Q.length+" questões, 5 alternativas cada, apenas 1 correta."),
+    h("p",{className:"mut"},"Para ser aprovado é preciso acertar pelo menos "+MIN+" questões."),
+    h("button",{className:"btn",onClick:()=>setI(0)},"Começar"));
+
+  if(i>=Q.length){
+    const ok = score>=MIN;
+    return h("div",{className:"card"},
+      h("h1",null,"Resultado"),
+      h("div",{className:"big "+(ok?"pass":"fail")},score+" / "+Q.length),
+      h("p",{className:ok?"pass":"fail"},ok?"Aprovado!":"Reprovado. Mínimo: "+MIN+" acertos."),
+      h("h3",null,"Revisão"),
+      Q.map((q,k)=>h("div",{className:"rev",key:k},
+        (ans[k]===q[3]?"✅ ":"❌ ")+(k+1)+". "+q[1],
+        ans[k]!==q[3]&&h("div",{className:"mut"},"Correta: "+L[q[3]]+") "+q[2][q[3]]))),
+      h("button",{className:"btn",onClick:reset},"Refazer o quiz"));
+  }
+
+  const q = Q[i];
+  const confirm = ()=>{setAns([...ans,sel]);setDone(true);};
+  const next = ()=>{setI(i+1);setSel(null);setDone(false);};
+  return h("div",{className:"card"},
+    h("div",{className:"mut"},"Questão "+(i+1)+" de "+Q.length+"  "),
+    h("div",{className:"bar"},h("i",{style:{width:((i+(done?1:0))/Q.length*100)+"%"}})),
+    h("span",{className:"tag"},q[0]),
+    h("h2",{style:{fontSize:"1.15rem"}},q[1]),
+    q[2].map((t,k)=>{
+      let c="opt";
+      if(done){ if(k===q[3]) c+=" ok"; else if(k===sel) c+=" bad"; }
+      else if(k===sel) c+=" sel";
+      return h("button",{key:k,className:c,disabled:done,onClick:()=>setSel(k)},L[k]+") "+t);
+    }),
+    done
+      ? h("button",{className:"btn",onClick:next},i===Q.length-1?"Ver resultado":"Próxima")
+      : h("button",{className:"btn",disabled:sel===null,onClick:confirm},"Confirmar"));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>
